@@ -146,6 +146,16 @@ int read_frames(const char* path, Frame frames[], int max_frames) {
                 std::cerr << "  at " << path << ":" << line_number << '\n';
                 return -1;
             }
+
+            if (frame_count > 0 &&
+                frames[frame_count].timestamp_ms <= frames[frame_count - 1].timestamp_ms) {
+                std::cerr << "error: timestamp_ms must strictly increase, got "
+                          << frames[frame_count].timestamp_ms << " after "
+                          << frames[frame_count - 1].timestamp_ms << '\n';
+                std::cerr << "  at " << path << ":" << line_number << '\n';
+                return -1;
+            }
+
             ++frame_count;
         }
     }
