@@ -75,7 +75,12 @@ bool parse_double(const char* text, double* out) {
 bool parse_frame(char line[], Frame* out) {
     char* fields[EXPECTED_FIELD_COUNT] = {};
     const int field_count = split_line(line, fields, EXPECTED_FIELD_COUNT);
-    (void)field_count;
+
+    if (field_count != EXPECTED_FIELD_COUNT) {
+        std::cerr << "error: expected " << EXPECTED_FIELD_COUNT
+                  << " fields, got " << field_count << '\n';
+        return false;
+    }
 
     Frame frame{};
 
