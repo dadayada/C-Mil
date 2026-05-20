@@ -108,6 +108,11 @@ bool parse_frame(char line[], Frame* out) {
         std::cerr << "error: cannot parse temperature '" << fields[4] << "' as a number\n";
         return false;
     }
+    if (frame.temperature_c < -40.0 || frame.temperature_c > 120.0) {
+        std::cerr << "error: temperature must be in [-40, 120], got "
+                  << frame.temperature_c << '\n';
+        return false;
+    }
     if (!parse_int(fields[5], &frame.gps_fix)) {
         std::cerr << "error: cannot parse gps_fix '" << fields[5] << "' as an integer\n";
         return false;
