@@ -96,6 +96,10 @@ bool parse_frame(char line[], Frame* out) {
         std::cerr << "error: cannot parse voltage '" << fields[2] << "' as a number\n";
         return false;
     }
+    if (frame.voltage_v <= 0.0) {
+        std::cerr << "error: voltage must be positive, got " << frame.voltage_v << '\n';
+        return false;
+    }
     if (!parse_double(fields[3], &frame.current_a)) {
         std::cerr << "error: cannot parse current '" << fields[3] << "' as a number\n";
         return false;
