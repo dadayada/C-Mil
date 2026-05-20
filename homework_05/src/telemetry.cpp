@@ -117,8 +117,17 @@ bool parse_frame(char line[], Frame* out) {
         std::cerr << "error: cannot parse gps_fix '" << fields[5] << "' as an integer\n";
         return false;
     }
+    if (frame.gps_fix != 0 && frame.gps_fix != 1) {
+        std::cerr << "error: gps_fix must be 0 or 1, got " << frame.gps_fix << '\n';
+        return false;
+    }
     if (!parse_int(fields[6], &frame.satellites)) {
         std::cerr << "error: cannot parse satellites '" << fields[6] << "' as an integer\n";
+        return false;
+    }
+    if (frame.satellites < 0) {
+        std::cerr << "error: satellites must be non-negative, got "
+                  << frame.satellites << '\n';
         return false;
     }
 
