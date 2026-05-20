@@ -38,46 +38,78 @@ int split_line(char line[], char* fields[], int max_fields) {
     return count;
 }
 
-long parse_long(const char* text) {
+bool parse_long(const char* text, long* out) {
     char* end = nullptr;
     const long value = std::strtol(text, &end, 10);
 
     if (end == text) {
-        std::abort();
+        return false;
     }
 
-    return value;
+    *out = value;
+    return true;
 }
 
-int parse_int(const char* text) {
-    return static_cast<int>(parse_long(text));
+bool parse_int(const char* text, int* out) {
+    long value = 0;
+    if (!parse_long(text, &value)) {
+        return false;
+    }
+
+    *out = static_cast<int>(value);
+    return true;
 }
 
-double parse_double(const char* text) {
+bool parse_double(const char* text, double* out) {
     char* end = nullptr;
     const double value = std::strtod(text, &end);
 
     if (end == text) {
-        std::abort();
+        return false;
     }
 
-    return value;
+    *out = value;
+    return true;
 }
 
-Frame parse_frame(char line[]) {
+bool parse_frame(char line[], Frame* out) {
     char* fields[EXPECTED_FIELD_COUNT] = {};
     const int field_count = split_line(line, fields, EXPECTED_FIELD_COUNT);
     (void)field_count;
 
     Frame frame{};
-    frame.timestamp_ms = parse_long(fields[0]);
-    frame.seq = parse_int(fields[1]);
-    frame.voltage_v = parse_double(fields[2]);
-    frame.current_a = parse_double(fields[3]);
-    frame.temperature_c = parse_double(fields[4]);
-    frame.gps_fix = parse_int(fields[5]);
-    frame.satellites = parse_int(fields[6]);
-    return frame;
+
+    if (!parse_long(fields[0], &frame.timestamp_ms)) {
+        std::cerr << "error: cannot parse timestamp_ms '" << fields[0] << "' as an integer\n";
+        return false;
+    }
+    if (!parse_int(fields[1], &frame.seq)) {
+        std::cerr << "error: cannot parse seq '" << fields[1] << "' as an integer\n";
+        return false;
+    }
+    if (!parse_double(fields[2], &frame.voltage_v)) {
+        std::cerr << "error: cannot parse voltage '" << fields[2] << "' as a number\n";
+        return false;
+    }
+    if (!parse_double(fields[3], &frame.current_a)) {
+        std::cerr << "error: cannot parse current '" << fields[3] << "' as a number\n";
+        return false;
+    }
+    if (!parse_double(fields[4], &frame.temperature_c)) {
+        std::cerr << "error: cannot parse temperature '" << fields[4] << "' as a number\n";
+        return false;
+    }
+    if (!parse_int(fields[5], &frame.gps_fix)) {
+        std::cerr << "error: cannot parse gps_fix '" << fields[5] << "' as an integer\n";
+        return false;
+    }
+    if (!parse_int(fields[6], &frame.satellites)) {
+        std::cerr << "error: cannot parse satellites '" << fields[6] << "' as an integer\n";
+        return false;
+    }
+
+    *out = frame;
+    return true;
 }
 
 double compute_frame_rate_hz(const Frame frames[], int frame_count) {
@@ -90,19 +122,25 @@ int read_frames(const char* path, Frame frames[], int max_frames) {
     std::ifstream input{path};
     if (!input) {
         std::cerr << "error: failed to open input file: " << path << '\n';
-        return 0;
+        return -1;
     }
 
     int frame_count = 0;
+    int line_number = 0;
     char line[MAX_LINE_LENGTH];
 
     while (input.getline(line, MAX_LINE_LENGTH)) {
+        ++line_number;
+
         if (line[0] == '\0') {
             continue;
         }
 
         if (frame_count < max_frames) {
-            frames[frame_count] = parse_frame(line);
+            if (!parse_frame(line, &frames[frame_count])) {
+                std::cerr << "  at " << path << ":" << line_number << '\n';
+                return -1;
+            }
             ++frame_count;
         }
     }
