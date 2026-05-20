@@ -156,6 +156,15 @@ int read_frames(const char* path, Frame frames[], int max_frames) {
                 return -1;
             }
 
+            if (frame_count > 0 &&
+                frames[frame_count].seq != frames[frame_count - 1].seq + 1) {
+                std::cerr << "error: seq must increment by 1, got "
+                          << frames[frame_count].seq << " after "
+                          << frames[frame_count - 1].seq << '\n';
+                std::cerr << "  at " << path << ":" << line_number << '\n';
+                return -1;
+            }
+
             ++frame_count;
         }
     }
