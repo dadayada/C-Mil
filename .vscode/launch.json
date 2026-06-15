@@ -74,6 +74,31 @@
           "ignoreFailures": true
         }
       ]
+    },
+     {
+      // ДЗ 6: бінарник приймає шлях до файлу даних аргументом. inputs нижче
+      // показує список файлів з homework_06/data для вибору перед запуском.
+      "name": "Debug homework_06: drone_simulation",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/homework_06/drone_simulation",
+      "args": [
+        "${workspaceFolder}/homework_06/data/${input:hw06DataFile}"
+      ],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "CMake: configure and build",
+      "setupCommands": [
+        {
+          "description": "Увімкнути pretty-printing для STL типів у GDB.",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
     }
   ],
   "inputs": [
@@ -89,6 +114,20 @@
         "${workspaceFolder}/homework_05/data/bad_zero_delta.txt"
       ],
       "default": "${workspaceFolder}/homework_05/data/good.txt"
+    },
+     {
+      // Список файлів даних ДЗ 6. Оновлюється вручну при додаванні/перейменуванні.
+      "id": "hw06DataFile",
+      "type": "pickString",
+      "description": "Оберіть файл даних з homework_06/data:",
+      "options": [
+        "базовий-1.txt",
+        "базовий-2.txt",
+        "тест-1.txt",
+        "тест-2.txt",
+        "тест-3.txt"
+      ],
+      "default": "базовий-1.txt"
     }
   ]
 }
